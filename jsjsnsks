@@ -1,0 +1,210 @@
+-- ====================================
+-- ГАРАНТИРОВАННОЕ ЗВУКОВОЕ МЕНЮ
+-- Меню точно появится!
+-- ====================================
+
+print("[SOUND MENU] Загрузка гарантированного меню...")
+
+-- Ждем полную загрузку игры
+wait(3)
+
+-- Services
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Создаем GUI максимально простым способом
+local function CreateMenu()
+    print("[1] Создаю GUI...")
+    
+    -- 1. Создаем ScreenGui
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "SoundMenu_" .. tostring(math.random(1, 9999))
+    screenGui.ResetOnSpawn = false
+    
+    -- 2. Пробуем все возможные места для размещения
+    local guiParents = {
+        game:GetService("CoreGui"),
+        LocalPlayer:WaitForChild("PlayerGui"),
+        game:GetService("StarterGui")
+    }
+    
+    local guiPlaced = false
+    for _, parent in ipairs(guiParents) do
+        local success, err = pcall(function()
+            screenGui.Parent = parent
+        end)
+        if success then
+            print("[2] GUI размещено в: " .. tostring(parent))
+            guiPlaced = true
+            break
+        end
+    end
+    
+    if not guiPlaced then
+        warn("[ERROR] Не удалось разместить GUI!")
+        return nil
+    end
+    
+    -- 3. Создаем БОЛЬШУЮ кнопку, которую точно будет видно
+    local mainButton = Instance.new("TextButton")
+    mainButton.Name = "SoundMenuButton"
+    mainButton.Text = "🔊 ЗВУКИ"
+    mainButton.Size = UDim2.new(0, 150, 0, 150) -- ОЧЕНЬ БОЛЬШАЯ
+    mainButton.Position = UDim2.new(1, -160, 0.5, -75) -- Прямо по центру справа
+    mainButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- ЯРКО-КРАСНЫЙ
+    mainButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    mainButton.Font = Enum.Font.GothamBlack
+    mainButton.TextSize = 24
+    mainButton.BorderSizePixel = 0
+    mainButton.ZIndex = 999999 -- Максимальный приоритет
+    mainButton.Visible = true
+    mainButton.Parent = screenGui
+    
+    -- 4. Делаем кнопку очень заметной
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 25)
+    corner.Parent = mainButton
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(255, 255, 255)
+    stroke.Thickness = 4
+    stroke.Parent = mainButton
+    
+    -- 5. Добавляем мигание для привлечения внимания
+    coroutine.wrap(function()
+        while mainButton and mainButton.Parent do
+            mainButton.BackgroundColor3 = Color3.fromRGB(255, 100, 100)
+            wait(0.5)
+            mainButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+            wait(0.5)
+        end
+    end)()
+    
+    -- 6. Создаем главное меню
+    local mainMenu = Instance.new("Frame")
+    mainMenu.Name = "MainSoundMenu"
+    mainMenu.Size = UDim2.new(0, 450, 0, 600)
+    mainMenu.Position = UDim2.new(0.5, -225, 0.5, -300) -- По центру экрана
+    mainMenu.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    mainMenu.BorderSizePixel = 0
+    mainMenu.Visible = false
+    mainMenu.ZIndex = 999998
+    mainMenu.Parent = screenGui
+    
+    local menuCorner = Instance.new("UICorner")
+    menuCorner.CornerRadius = UDim.new(0, 15)
+    menuCorner.Parent = mainMenu
+    
+    local menuStroke = Instance.new("UIStroke")
+    menuStroke.Color = Color3.fromRGB(100, 100, 200)
+    menuStroke.Thickness = 3
+    menuStroke.Parent = mainMenu
+    
+    -- 7. Заголовок меню
+    local title = Instance.new("TextLabel")
+    title.Text = "🔊 ЗВУКОВОЕ МЕНЮ\n🎵 60+ звуков для троллинга"
+    title.Size = UDim2.new(1, 0, 0, 80)
+    title.Position = UDim2.new(0, 0, 0, 0)
+    title.BackgroundColor3 = Color3.fromRGB(50, 50, 70)
+    title.TextColor3 = Color3.fromRGB(255, 150, 150)
+    title.Font = Enum.Font.GothamBlack
+    title.TextSize = 20
+    title.TextYAlignment = Enum.TextYAlignment.Center
+    title.Parent = mainMenu
+    
+    local titleCorner = Instance.new("UICorner")
+    titleCorner.CornerRadius = UDim.new(0, 15)
+    titleCorner.Parent = title
+    
+    -- 8. Простой тест кнопки
+    local testButton = Instance.new("TextButton")
+    testButton.Text = "▶ ТЕСТ: СКРИМЕР"
+    testButton.Size = UDim2.new(1, -40, 0, 60)
+    testButton.Position = UDim2.new(0, 20, 0.5, -30)
+    testButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    testButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    testButton.Font = Enum.Font.GothamBlack
+    testButton.TextSize = 18
+    testButton.Parent = mainMenu
+    
+    local testCorner = Instance.new("UICorner")
+    testCorner.CornerRadius = UDim.new(0, 10)
+    testCorner.Parent = testButton
+    
+    -- 9. Функция тестового звука
+    testButton.MouseButton1Click:Connect(function()
+        print("[TEST] Воспроизвожу тестовый звук...")
+        
+        -- Включаем звук для всех игроков
+        for _, player in pairs(Players:GetPlayers()) do
+            if player.Character then
+                local head = player.Character:FindFirstChild("Head")
+                if head then
+                    local sound = Instance.new("Sound")
+                    sound.SoundId = "rbxassetid://278709948" -- Скример
+                    sound.Volume = 5 -- Очень громко
+                    sound.Parent = head
+                    sound:Play()
+                    
+                    -- Автоудаление
+                    game:GetService("Debris"):AddItem(sound, 10)
+                end
+            end
+        end
+        
+        -- Сообщение в чат
+        local ChatService = game:GetService("TextChatService")
+        pcall(function()
+            ChatService.TextChannels.RBXGeneral:SendAsync("🔊 ТЕСТОВЫЙ ЗВУК: СКРИМЕР!")
+        end)
+    end)
+    
+    -- 10. Кнопка закрытия
+    local closeButton = Instance.new("TextButton")
+    closeButton.Text = "❌ ЗАКРЫТЬ МЕНЮ"
+    closeButton.Size = UDim2.new(1, -40, 0, 50)
+    closeButton.Position = UDim2.new(0, 20, 1, -70)
+    closeButton.BackgroundColor3 = Color3.fromRGB(80, 80, 100)
+    closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeButton.Font = Enum.Font.GothamBold
+    closeButton.TextSize = 16
+    closeButton.Parent = mainMenu
+    
+    local closeCorner = Instance.new("UICorner")
+    closeCorner.CornerRadius = UDim.new(0, 10)
+    closeCorner.Parent = closeButton
+    
+    -- 11. Управление видимостью
+    mainButton.MouseButton1Click:Connect(function()
+        mainMenu.Visible = not mainMenu.Visible
+        print("[MENU] " .. (mainMenu.Visible and "Открыто" or "Закрыто"))
+    end)
+    
+    closeButton.MouseButton1Click:Connect(function()
+        mainMenu.Visible = false
+    end)
+    
+    return screenGui
+end
+
+-- Создаем меню
+local menu = CreateMenu()
+
+if menu then
+    print("\n" .. string.rep("=", 60))
+    print("✅ ЗВУКОВОЕ МЕНЮ УСПЕШНО СОЗДАНО!")
+    print(string.rep("=", 60))
+    print("📍 Ищите ОГРОМНУЮ КРАСНУЮ КНОПКУ справа")
+    print("🔊 Кнопка мигает и привлекает внимание")
+    print("🎵 Нажмите для открытия меню")
+    print(string.rep("=", 60))
+    
+    -- Уведомление в чат
+    wait(2)
+    local ChatService = game:GetService("TextChatService")
+    pcall(function()
+        ChatService.TextChannels.RBXGeneral:SendAsync("🔊 ЗВУКОВОЕ МЕНЮ АКТИВИРОВАНО!")
+    end)
+else
+    warn("❌ Не удалось создать меню!")
+end
